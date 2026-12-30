@@ -1,6 +1,7 @@
 import dev.cadindie.Loader;
 import dev.cadindie.SMML;
 import dev.cadindie.modpack.Modpack;
+import dev.cadindie.modpack.ModpackFile;
 import dev.cadindie.modpack.ModpackMod;
 import dev.cadindie.sources.Source;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,17 @@ public class ModpackTests {
         try (var left = Files.list(game)) {
             assertEquals(List.of(game.resolve("config")), left.toList());
         }
+    }
+
+    @Test
+    public void keepsOptionalFilesDisabled() throws IOException {
+        Modpack modpack = Modpack.open(pack("{" + GAME + ",\"files\":["
+                + file("mods/on.jar", "https://x/on.jar", ",\"env\":{\"client\":\"required\",\"server\":\"optional\"}") + ","
+                + file("mods/off.jar", "https://x/off.jar", ",\"env\":{\"client\":\"optional\",\"server\":\"optional\"}") + ","
+                + file("mods/named.jar.disabled", "https://x/named.jar", ",\"env\":{\"client\":\"optional\"}") + ","
+                + file("mods/plain.jar", "https://x/plain.jar", "") + "]}", Map.of()));
+        assertEquals(List.of("mods/on.jar", "mods/off.jar.disabled", "mods/named.jar.disabled", "mods/plain.jar"),
+                modpack.files().stream().map(ModpackFile::path).toList());
     }
 
     @Test

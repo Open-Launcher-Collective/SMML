@@ -38,6 +38,7 @@ import java.util.zip.ZipFile;
 public class Modpack implements Closeable {
     private static final String INDEX = "modrinth.index.json";
     private static final String[] OVERRIDES = {"overrides/", "client-overrides/"};
+    private static final String DISABLED = ".disabled";
     private static final int PARALLEL_DOWNLOADS = 8;
 
     private final Path archive;
@@ -257,9 +258,11 @@ public class Modpack implements Closeable {
         if (!(entry instanceof Map<?, ?> file) || !(file.get("hashes") instanceof Map<?, ?> hashes)
                 || !(file.get("downloads") instanceof List<?> links))
             throw new IOException("The modpack has an incomplete file entry");
-        if (file.get("env") instanceof Map<?, ?> env && "unsupported".equals(env.get("client"))) return null;
+        String client = file.get("env") instanceof Map<?, ?> env ? text(env, "client") : "";
+        if (client.equals("unsupported")) return null;
         String path = text(file, "path");
         checkPath(path);
+        if (client.equals("optional") && !path.endsWith(DISABLED)) path += DISABLED;
         String sha512 = text(hashes, "sha512");
         if (sha512.isEmpty()) throw new IOException(path + " has no checksum");
         List<String> downloads = links.stream().map(String::valueOf).filter(link -> link.startsWith("https://")).collect(Collectors.toList());
