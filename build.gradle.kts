@@ -22,6 +22,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 21
+}
+
 tasks.test {
     useJUnitPlatform()
 }
@@ -32,7 +36,7 @@ publishing {
             from(components["java"])
             groupId = "dev.cadindie"
             artifactId = "smml"
-            version = "0.1.0-alpha.1"
+            version = "0.1.0-alpha.2"
         }
     }
 }

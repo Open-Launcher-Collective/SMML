@@ -1,11 +1,18 @@
 package dev.cadindie;
 
+import dev.cadindie.modpack.Modpack;
 import dev.cadindie.sources.SearchRequest;
 import dev.cadindie.sources.Source;
+import dev.cadindie.sources.modrinth.Modrinth;
 import dev.cadindie.utils.ModParser;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 
-import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -82,5 +89,28 @@ public class SMML {
      */
     public static Resource[] parseModsFolder(String modsFolder) {
         return ModParser.parseFolder(modsFolder);
+    }
+
+    public static CompletableFuture<Modpack> getModpack(String location, Loader loader) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return openModpack(location.trim(), loader);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e.getMessage(), e);
+            }
+        });
+    }
+
+    private static Modpack openModpack(String location, Loader loader) throws IOException {
+        if (!location.contains("://")) {
+            Path file = Paths.get(location);
+            if (!Files.isRegularFile(file)) throw new IOException(location + " is neither a link nor a file");
+            return Modpack.open(file);
+        }
+        HttpUrl url = HttpUrl.parse(location);
+        if (url == null || !url.isHttps()) throw new IOException(location + " is not an https link");
+        if (url.host().equals("modrinth.com") || url.host().equals("www.modrinth.com"))
+            return new Modrinth().getModpack(url, loader);
+        return Modrinth.download(location, null);
     }
 }

@@ -16,8 +16,10 @@ public class ModrinthResourceVersion implements ResourceVersion {
     private final ModrinthResourceFile[] files;
     private final String id;
     private final ModrinthDependency[] dependencies;
+    private final String project_id;
+    private final String version_type;
 
-    public ModrinthResourceVersion(String version_number, String version_name, String changelog, String[] game_versions, String[] loaders, ModrinthResourceFile[] files, String id, ModrinthDependency[] dependencies) {
+    public ModrinthResourceVersion(String version_number, String version_name, String changelog, String[] game_versions, String[] loaders, ModrinthResourceFile[] files, String id, ModrinthDependency[] dependencies, String project_id, String version_type) {
         this.version_number = version_number;
         this.version_name = version_name;
         this.changelog = changelog;
@@ -26,6 +28,24 @@ public class ModrinthResourceVersion implements ResourceVersion {
         this.files = files;
         this.id = id;
         this.dependencies = dependencies;
+        this.project_id = project_id;
+        this.version_type = version_type;
+    }
+
+    public String projectId() {
+        return project_id;
+    }
+
+    public boolean isRelease() {
+        return "release".equals(version_type);
+    }
+
+    public ModrinthResourceFile primaryFile() {
+        if (files == null || files.length == 0) return null;
+        for (ModrinthResourceFile file : files) {
+            if (file.isPrimary()) return file;
+        }
+        return files[0];
     }
 
     @Override
